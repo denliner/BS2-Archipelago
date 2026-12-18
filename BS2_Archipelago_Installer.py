@@ -6,6 +6,7 @@ import random
 import struct
 import tkinter as tk
 from tkinter import ttk, filedialog, messagebox
+import wave
 
 APP_TITLE = "BLACK SOULS II Archipelago Installer"
 ARCHIVE_NAME = "Game.rgss3a"
@@ -529,6 +530,79 @@ def read_backup_original_scripts(fmt, backup_path):
             return f.read()
 
 
+def wav_24_to_16(src_path, dst_path, target_rate=44100):
+    """Convert a 24-bit PCM WAV to 16-bit PCM, resampling to target_rate."""
+    with wave.open(src_path, 'rb') as src:
+        if src.getsampwidth() != 3: #check if the file is anything else than a 24bit PCM .wav
+            return 
+        backup = src_path+ARCHIVE_BACKUP_SUFFIX
+        if not os.path.isfile(backup): 
+            shutil.copy2(src_path,backup)
+        channels = src.getnchannels()
+        rate     = src.getframerate()
+        raw      = src.readframes(src.getnframes())
+
+
+    buf = bytearray(raw)
+    del buf[::3]
+    samples = struct.unpack(f'<{len(buf) // 2}h', buf)
+
+    if rate != target_rate:
+        samples = _resample(samples, channels, rate, target_rate)
+        rate = target_rate
+
+    with wave.open(dst_path, 'wb') as dst:
+        dst.setnchannels(channels)
+        dst.setsampwidth(2)
+        dst.setframerate(rate)
+        dst.writeframes(struct.pack(f'<{len(samples)}h', *samples))
+
+def _resample(samples, channels, old_rate, new_rate):
+    """Linear-interpolation resampler; per-channel, preserves interleaving."""
+    n_in  = len(samples) // channels
+    n_out = round(n_in * new_rate / old_rate)
+    step  = old_rate / new_rate
+    out   = [0] * (n_out * channels)
+    for f in range(n_out):
+        pos  = f * step
+        i0   = min(int(pos), n_in - 1)
+        i1   = min(i0 + 1, n_in - 1)
+        frac = pos - i0
+        for c in range(channels):
+            a = samples[i0 * channels + c]
+            b = samples[i1 * channels + c]
+            out[f * channels + c] = round(a + (b - a) * frac)
+    return out
+
+def restore_all_wav(folder_src):
+    for file in os.listdir(folder_src):
+        if file.endswith(ARCHIVE_BACKUP_SUFFIX):
+            backup=os.path.join(folder_src,file)
+            print(backup)
+            shutil.copy2(backup,backup[:-len(ARCHIVE_BACKUP_SUFFIX)])
+            os.remove(backup)
+
+
+
+def convert_all_sound(game_dir):
+    for fold in ["SE", "ME", "BGS", "BGM"]:
+        folder=os.path.join(game_dir,"Audio",fold)
+        if(not os.path.isdir(folder)):
+            continue
+        for file in os.listdir(folder):
+            if( file.lower().endswith(".wav")):
+                f=os.path.join(folder,file)
+                wav_24_to_16(f,f)
+
+def restore_all_sound(game_dir):
+    for fold in ["SE", "ME", "BGS", "BGM"]:
+        folder=os.path.join(game_dir,"Audio",fold)
+        if(not os.path.isdir(folder)):
+            continue
+        restore_all_wav(folder)
+
+
+
 SCENE_TITLE_ENTRY_NAME = "Scene_Title"
 SCENE_TITLE_OVERWRITE_FILENAME = "Scene_Title_Archipelago.rb"
 
@@ -617,7 +691,7 @@ def install_randomizer(game_dir, fmt):
             raise RuntimeError(f"Final verification failed for overwritten script {target_name!r}.")
 
     extra_files = list(warnings) + copy_archipelago_companion_files(game_dir)
-
+    convert_all_sound(game_dir)
     return target_path, backup, extra_files
 
 
@@ -660,6 +734,7 @@ def restore_randomizer(game_dir, fmt):
             raise RuntimeError("The archive backup still contains a randomizer injection; restore was cancelled.")
 
         shutil.copy2(backup, archive_path)
+        restore_all_sound(game_dir)
         verify = RGSS3AArchive(archive_path)
         ventry = verify.find_entry(SCRIPTS_ENTRY_NAME)
         ventries = load_scripts_bytes(verify.read_entry(ventry))
@@ -679,6 +754,7 @@ def restore_randomizer(game_dir, fmt):
             raise RuntimeError("The Scripts.rvdata2 backup still contains a randomizer injection; restore was cancelled.")
 
         shutil.copy2(backup, rvdata2_path)
+        restore_all_sound(game_dir)
         with open(rvdata2_path, "rb") as f:
             verify_entries = load_scripts_bytes(f.read())
         if any(is_our_randomizer(e) for e in verify_entries):
