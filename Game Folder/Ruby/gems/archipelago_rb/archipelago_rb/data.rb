@@ -29,7 +29,6 @@ module Archipelago
 
             def import_datapackages
                 datapackages_to_update = []
-
                 @game_data["datapackage_checksums"].each do |game, checksum|
                     if !Dir.exist?(File.join(@data_folder, game))
                         Dir.mkdir(File.join(@data_folder, game))
@@ -37,7 +36,12 @@ module Archipelago
                     elsif !File.exist?(File.join(@data_folder, game, "#{checksum}.json"))
                         datapackages_to_update << game
                     else
-                        @datapackages[game] = JSON.parse(File.read(File.join(@data_folder, game, "#{checksum}.json")).sub("\xEF\xBB\xBF".force_encoding("UTF-8"), ''))
+                        begin
+                            @datapackages[game] = JSON.parse(File.read(File.join(@data_folder, game, "#{checksum}.json")).sub("\xEF\xBB\xBF".force_encoding("UTF-8"), ''))
+                        rescue JSON::ParserError
+                            puts "Error: Empty or invalid datapackage file"
+                            datapackages_to_update << game
+                        end
                     end
                 end
 

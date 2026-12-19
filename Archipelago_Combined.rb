@@ -191,7 +191,7 @@
 
     $ringlink_enabled = false
     $ringlink_gold_per_ring = 100
-
+    $tracker_region_id={ 25 => 0, 86 => 0, 91 => 0, 92 => 0, 93 => 0, 94 => 0, 1 => 1, 51 => 1, 52 => 1, 53 => 1, 54 => 1, 55 => 1, 132 => 1, 136 => 1, 31 => 2, 107 => 2, 32 => 2, 111 => 2, 146 => 2, 261 => 2, 304 => 2, 108 => 3, 109 => 3, 180 => 3, 13 => 30, 41 => 4, 75 => 5, 76 => 5, 200 => 5, 77 => 5, 78 => 5, 79 => 5, 80 => 5, 81 => 5, 19 => 5, 82 => 6, 42 => 6, 84 => 6, 83 => 6, 115 => 6, 116 => 6, 47 => 7, 126 => 7, 311 => 7, 182 => 7, 127 => 7, 133 => 7, 128 => 7, 129 => 7, 33 => 8, 184 => 8, 34 => 9, 61 => 9, 62 => 9, 101 => 10, 152 => 10, 198 => 10, 215 => 10, 100 => 10, 181 => 10, 202 => 10, 48 => 10, 171 => 10, 172 => 10, 175 => 10, 49 => 10, 178 => 10, 194 => 10, 179 => 10, 193 => 10, 273 => 10, 2 => 11, 5 => 11, 166 => 11, 4 => 11, 3 => 11, 59 => 11, 58 => 11, 130 => 11, 56 => 12, 131 => 12, 6 => 13, 8 => 14, 151 => 14, 153 => 14, 12 => 15, 66 => 15, 67 => 15, 50 => 15, 176 => 15, 68 => 15, 69 => 15, 22 => 15, 70 => 15, 20 => 15, 21 => 15, 85 => 15, 44 => 16, 161 => 16, 162 => 16, 45 => 17, 163 => 17, 164 => 17, 9 => 18, 155 => 18, 154 => 18, 149 => 18, 150 => 18, 23 => 18, 17 => 18, 156 => 19, 24 => 20, 157 => 20, 158 => 20, 159 => 20, 160 => 20, 43 => 21, 37 => 22, 63 => 22, 16 => 22, 64 => 22, 65 => 22, 46 => 23, 57 => 23, 177 => 23, 206 => 23, 274 => 23, 275 => 23, 276 => 23, 277 => 23, 279 => 23, 165 => 23, 173 => 23, 174 => 23, 167 => 23, 168 => 23, 169 => 23, 170 => 23, 60 => 23, 35 => 24, 104 => 24, 36 => 24, 135 => 25, 145 => 25, 144 => 25, 147 => 25, 183 => 25, 148 => 25, 138 => 25, 134 => 25, 142 => 25, 143 => 25, 137 => 25, 38 => 26, 71 => 26, 72 => 26, 73 => 26, 18 => 26, 74 => 26, 87 => 26, 88 => 26, 89 => 26, 90 => 26, 39 => 27, 40 => 27, 26 => 28, 113 => 28, 252 => 28, 27 => 28, 201 => 28, 28 => 29, 117 => 29, 118 => 29, 119 => 29, 140 => 29, 120 => 29, 122 => 29, 123 => 29, 124 => 29, 125 => 29, 10 => 29, 11 => 30, 114 => 30, 112 => 30, 199 => 30, 14 => 31, 15 => 31, 139 => 32, 141 => 33, 196 => 33, 197 => 33, 30 => 34, 95 => 34, 96 => 34, 102 => 34, 106 => 34, 103 => 34, 105 => 34, 310 => 35, 312 => 35, 313 => 35, 314 => 35, 323 => 35, 316 => 35, 318 => 35, 319 => 35, 320 => 35, 321 => 35, 322 => 35, 324 => 35, 358 => 35, 325 => 35, 326 => 35, 327 => 35, 317 => 35, 328 => 36, 329 => 36, 330 => 36, 331 => 37, 332 => 37, 333 => 37, 334 => 37, 335 => 37, 336 => 37, 340 => 38, 337 => 39, 336 => 39, 341 => 39, 343 => 40, 344 => 40, 342 => 40, 339 => 41, 345 => 41, 347 => 41, 409 => 41, 346 => 41, 359 => 41, 349 => 41, 357 => 41, 410 => 41, 351 => 41, 352 => 41, 350 => 42, 353 => 43, 355 => 43, 375 => 43, 354 => 43, 376 => 43, 377 => 43, 356 => 43, 360 => 43, 361 => 43, 362 => 43, 363 => 43, 364 => 43, 365 => 43, 366 => 43, 367 => 43, 368 => 43, 369 => 43, 370 => 43, 371 => 43, 372 => 43, 373 => 43, 374 => 43, 393 => 43, 394 => 43, 395 => 43, 396 => 43, 398 => 43, 399 => 43, 400 => 43, 401 => 43, 402 => 43 }
 #==============================================================================
 # ** CODE -- setup helpers (unchanged from Archipelago_RGSS3)
 #==============================================================================
@@ -2109,6 +2109,57 @@ class Scene_Map < Scene_Base
             ev = $game_map.events[event_id]
             ev.refresh if ev
         end
+    end
+end
+
+=begin
+For the tracker, check the current map and determine if the player has changed region
+if this is the case it sent the new region id to the server datastorage (key: "Region")
+=end
+class Scene_Map < Scene_Base
+    alias bs2r_map_change_update update
+    def update
+        bs2r_map_change_update
+        if !$current_map
+            $current_map||=$game_map.map_id
+            if $tracker_region_id.key?($current_map)
+                $current_region=$tracker_region_id[$current_map]
+            else
+                $current_region=10
+            end
+            if($archipelago.client_connect_status == Archipelago::ConnectStatus::CONNECTED)
+                map_update_packet = [{
+                    cmd: "Set",
+                    key: "Region",
+                    default: 10,
+                    want_reply: false,
+                    operations: [{"operation": "replace", "value": $current_region }],
+                }].to_json
+                $archipelago.client_socket.send(map_update_packet) 
+            end
+        else
+            unless($current_map==$game_map.map_id)
+                $current_map=$game_map.map_id
+                if($tracker_region_id.key?($current_map))
+                    newRegion=$tracker_region_id[$current_map]
+                    unless($current_region==newRegion)
+                        $current_region=newRegion
+                        if($archipelago.client_connect_status == Archipelago::ConnectStatus::CONNECTED)
+                            map_update_packet = [{
+                                cmd: "Set",
+                                key: "Region",
+                                default: 10,
+                                want_reply: false,
+                                operations: [{"operation": "replace", "value": $current_region }],
+                            }].to_json
+                            $archipelago.client_socket.send(map_update_packet)          
+                        end             
+                        # puts "Region:#{newRegion} Map:#{$current_map} "
+                    end
+                end
+            end    
+        end
+        
     end
 end
 
