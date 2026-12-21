@@ -2154,7 +2154,7 @@ class Scene_Map < Scene_Base
                             }].to_json
                             $archipelago.client_socket.send(map_update_packet)          
                         end             
-                        # puts "Region:#{newRegion} Map:#{$current_map} "
+                        # puts "Region:#{newRegion} Map:#{$current_map} "
                     end
                 end
             end    
